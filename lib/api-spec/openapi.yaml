@@ -1,22 +1,32 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: Ladies Tailor Management System API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: auth
+    description: Authentication
+  - name: customers
+    description: Customer management
+  - name: measurements
+    description: Blouse measurements
+  - name: designs
+    description: Design catalogue
+  - name: orders
+    description: Order management
+  - name: dashboard
+    description: Dashboard & analytics
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,7 +34,539 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /auth/login:
+    post:
+      operationId: login
+      tags: [auth]
+      summary: Owner login
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginInput"
+      responses:
+        "200":
+          description: Login successful
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+        "401":
+          description: Invalid credentials
+
+  /auth/me:
+    get:
+      operationId: getMe
+      tags: [auth]
+      summary: Get current authenticated owner
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Current owner info
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Owner"
+        "401":
+          description: Unauthorized
+
+  /customers:
+    get:
+      operationId: listCustomers
+      tags: [customers]
+      summary: List all customers
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: search
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: List of customers
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Customer"
+    post:
+      operationId: createCustomer
+      tags: [customers]
+      summary: Create a customer
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CustomerInput"
+      responses:
+        "201":
+          description: Customer created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Customer"
+
+  /customers/lookup:
+    get:
+      operationId: lookupCustomer
+      tags: [customers]
+      summary: Lookup customer by WhatsApp number
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: whatsapp
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Customer found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CustomerWithMeasurements"
+        "404":
+          description: Not found
+
+  /customers/{id}:
+    get:
+      operationId: getCustomer
+      tags: [customers]
+      summary: Get customer by ID
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Customer details with measurements
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CustomerWithMeasurements"
+        "404":
+          description: Not found
+    put:
+      operationId: updateCustomer
+      tags: [customers]
+      summary: Update a customer
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CustomerInput"
+      responses:
+        "200":
+          description: Updated customer
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Customer"
+    delete:
+      operationId: deleteCustomer
+      tags: [customers]
+      summary: Delete a customer
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /customers/{id}/measurements:
+    get:
+      operationId: listMeasurements
+      tags: [measurements]
+      summary: List measurements for a customer
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Measurements list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Measurement"
+    post:
+      operationId: createMeasurement
+      tags: [measurements]
+      summary: Add measurement for a customer
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MeasurementInput"
+      responses:
+        "201":
+          description: Measurement created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Measurement"
+
+  /customers/{id}/measurements/{measurementId}:
+    put:
+      operationId: updateMeasurement
+      tags: [measurements]
+      summary: Update a measurement
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: measurementId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MeasurementInput"
+      responses:
+        "200":
+          description: Updated measurement
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Measurement"
+
+  /designs:
+    get:
+      operationId: listDesigns
+      tags: [designs]
+      summary: List all designs
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Designs list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Design"
+    post:
+      operationId: createDesign
+      tags: [designs]
+      summary: Create a design
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DesignInput"
+      responses:
+        "201":
+          description: Design created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Design"
+
+  /designs/{id}:
+    get:
+      operationId: getDesign
+      tags: [designs]
+      summary: Get design by ID
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Design details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Design"
+        "404":
+          description: Not found
+    put:
+      operationId: updateDesign
+      tags: [designs]
+      summary: Update a design
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DesignInput"
+      responses:
+        "200":
+          description: Updated design
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Design"
+    delete:
+      operationId: deleteDesign
+      tags: [designs]
+      summary: Delete a design
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /orders:
+    get:
+      operationId: listOrders
+      tags: [orders]
+      summary: List all orders
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [Pending, InProgress, Ready, Delivered]
+        - name: customerId
+          in: query
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Orders list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Order"
+    post:
+      operationId: createOrder
+      tags: [orders]
+      summary: Create an order
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/OrderInput"
+      responses:
+        "201":
+          description: Order created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Order"
+
+  /orders/{id}:
+    get:
+      operationId: getOrder
+      tags: [orders]
+      summary: Get order by ID
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Order details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OrderDetail"
+        "404":
+          description: Not found
+    delete:
+      operationId: deleteOrder
+      tags: [orders]
+      summary: Delete an order
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /orders/{id}/status:
+    patch:
+      operationId: updateOrderStatus
+      tags: [orders]
+      summary: Update order status
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/OrderStatusUpdate"
+      responses:
+        "200":
+          description: Updated order
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Order"
+
+  /orders/{id}/notify:
+    post:
+      operationId: notifyCustomer
+      tags: [orders]
+      summary: Send WhatsApp notification to customer
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Notification sent
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NotifyResult"
+
+  /dashboard/summary:
+    get:
+      operationId: getDashboardSummary
+      tags: [dashboard]
+      summary: Get dashboard summary stats
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Dashboard summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardSummary"
+
+  /dashboard/monthly-revenue:
+    get:
+      operationId: getMonthlyRevenue
+      tags: [dashboard]
+      summary: Get monthly revenue data for chart
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Monthly revenue
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/MonthlyRevenue"
+
+  /dashboard/recent-orders:
+    get:
+      operationId: getRecentOrders
+      tags: [dashboard]
+      summary: Get recent orders for dashboard
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Recent orders
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Order"
+
 components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
   schemas:
     HealthStatus:
       type: object
@@ -34,3 +576,348 @@ components:
       required:
         - status
 
+    LoginInput:
+      type: object
+      required: [username, password]
+      properties:
+        username:
+          type: string
+        password:
+          type: string
+
+    AuthResponse:
+      type: object
+      required: [token, owner]
+      properties:
+        token:
+          type: string
+        owner:
+          $ref: "#/components/schemas/Owner"
+
+    Owner:
+      type: object
+      required: [id, username, shopName]
+      properties:
+        id:
+          type: integer
+        username:
+          type: string
+        shopName:
+          type: string
+
+    Customer:
+      type: object
+      required: [id, name, whatsappNumber, isReturning, createdAt]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        whatsappNumber:
+          type: string
+        email:
+          type: ["string", "null"]
+        notes:
+          type: ["string", "null"]
+        isReturning:
+          type: boolean
+        createdAt:
+          type: string
+          format: date-time
+
+    CustomerInput:
+      type: object
+      required: [name, whatsappNumber]
+      properties:
+        name:
+          type: string
+        whatsappNumber:
+          type: string
+        email:
+          type: string
+        notes:
+          type: string
+
+    CustomerWithMeasurements:
+      type: object
+      required: [id, name, whatsappNumber, isReturning, createdAt, measurements]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        whatsappNumber:
+          type: string
+        email:
+          type: ["string", "null"]
+        notes:
+          type: ["string", "null"]
+        isReturning:
+          type: boolean
+        createdAt:
+          type: string
+          format: date-time
+        measurements:
+          type: array
+          items:
+            $ref: "#/components/schemas/Measurement"
+
+    Measurement:
+      type: object
+      required: [id, customerId, patternStyle, createdAt]
+      properties:
+        id:
+          type: integer
+        customerId:
+          type: integer
+        patternStyle:
+          type: string
+        bust:
+          type: ["number", "null"]
+        waist:
+          type: ["number", "null"]
+        hip:
+          type: ["number", "null"]
+        shoulder:
+          type: ["number", "null"]
+        sleeveLength:
+          type: ["number", "null"]
+        armhole:
+          type: ["number", "null"]
+        apexPoint:
+          type: ["number", "null"]
+        apexToApex:
+          type: ["number", "null"]
+        frontNeckDepth:
+          type: ["number", "null"]
+        backNeckDepth:
+          type: ["number", "null"]
+        frontLength:
+          type: ["number", "null"]
+        backLength:
+          type: ["number", "null"]
+        notes:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+          format: date-time
+
+    MeasurementInput:
+      type: object
+      required: [patternStyle]
+      properties:
+        patternStyle:
+          type: string
+          enum: [KatoriCut, PrinceCut, BoatNeck, SweetheartNeck, Halter, Princess, Raglan, Other]
+        bust:
+          type: number
+        waist:
+          type: number
+        hip:
+          type: number
+        shoulder:
+          type: number
+        sleeveLength:
+          type: number
+        armhole:
+          type: number
+        apexPoint:
+          type: number
+        apexToApex:
+          type: number
+        frontNeckDepth:
+          type: number
+        backNeckDepth:
+          type: number
+        frontLength:
+          type: number
+        backLength:
+          type: number
+        notes:
+          type: string
+
+    Design:
+      type: object
+      required: [id, name, createdAt]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        description:
+          type: ["string", "null"]
+        imageUrl:
+          type: ["string", "null"]
+        patternStyle:
+          type: ["string", "null"]
+        fabricType:
+          type: ["string", "null"]
+        priceEstimate:
+          type: ["number", "null"]
+        createdAt:
+          type: string
+          format: date-time
+
+    DesignInput:
+      type: object
+      required: [name]
+      properties:
+        name:
+          type: string
+        description:
+          type: string
+        imageUrl:
+          type: string
+        patternStyle:
+          type: string
+        fabricType:
+          type: string
+        priceEstimate:
+          type: number
+
+    Order:
+      type: object
+      required: [id, customerId, customerName, status, totalBill, advancePaid, balanceDue, createdAt]
+      properties:
+        id:
+          type: integer
+        customerId:
+          type: integer
+        customerName:
+          type: string
+        designId:
+          type: ["integer", "null"]
+        designName:
+          type: ["string", "null"]
+        measurementId:
+          type: ["integer", "null"]
+        status:
+          type: string
+          enum: [Pending, InProgress, Ready, Delivered]
+        totalBill:
+          type: number
+        advancePaid:
+          type: number
+        balanceDue:
+          type: number
+        deliveryDate:
+          type: ["string", "null"]
+          format: date
+        notes:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+          format: date-time
+
+    OrderDetail:
+      type: object
+      required: [id, customerId, customerName, status, totalBill, advancePaid, balanceDue, createdAt]
+      properties:
+        id:
+          type: integer
+        customerId:
+          type: integer
+        customerName:
+          type: string
+        customerWhatsapp:
+          type: ["string", "null"]
+        designId:
+          type: ["integer", "null"]
+        designName:
+          type: ["string", "null"]
+        designImageUrl:
+          type: ["string", "null"]
+        measurementId:
+          type: ["integer", "null"]
+        measurement:
+          $ref: "#/components/schemas/Measurement"
+        status:
+          type: string
+          enum: [Pending, InProgress, Ready, Delivered]
+        totalBill:
+          type: number
+        advancePaid:
+          type: number
+        balanceDue:
+          type: number
+        deliveryDate:
+          type: ["string", "null"]
+          format: date
+        notes:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+          format: date-time
+
+    OrderInput:
+      type: object
+      required: [customerId, totalBill, advancePaid]
+      properties:
+        customerId:
+          type: integer
+        designId:
+          type: integer
+        measurementId:
+          type: integer
+        totalBill:
+          type: number
+        advancePaid:
+          type: number
+        deliveryDate:
+          type: string
+          description: "Delivery date in YYYY-MM-DD format"
+        notes:
+          type: string
+
+    OrderStatusUpdate:
+      type: object
+      required: [status]
+      properties:
+        status:
+          type: string
+          enum: [Pending, InProgress, Ready, Delivered]
+
+    NotifyResult:
+      type: object
+      required: [success, message]
+      properties:
+        success:
+          type: boolean
+        message:
+          type: string
+
+    DashboardSummary:
+      type: object
+      required: [totalOrders, pendingOrders, inProgressOrders, readyOrders, deliveredOrders, totalRevenue, totalCustomers, totalDesigns]
+      properties:
+        totalOrders:
+          type: integer
+        pendingOrders:
+          type: integer
+        inProgressOrders:
+          type: integer
+        readyOrders:
+          type: integer
+        deliveredOrders:
+          type: integer
+        totalRevenue:
+          type: number
+        collectedRevenue:
+          type: number
+        pendingRevenue:
+          type: number
+        totalCustomers:
+          type: integer
+        totalDesigns:
+          type: integer
+
+    MonthlyRevenue:
+      type: object
+      required: [month, revenue, orders]
+      properties:
+        month:
+          type: string
+        revenue:
+          type: number
+        orders:
+          type: integer

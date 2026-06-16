@@ -1,0 +1,2 @@
+- [Orval date format quirk](orval-date-format.md) — `format: date` in OpenAPI request bodies generates `zod.coerce.date()` → inferred as `Date`, not `string`. Use plain `type: string` instead.
+- [Drizzle date column typing](drizzle-date-text.md) — `date({mode:"string"})` has TS insert-type quirk in Drizzle 0.45; use `text()` for date-only columns instead.

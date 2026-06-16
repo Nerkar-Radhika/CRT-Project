@@ -1,0 +1,41 @@
+Build a Ladies Tailor Management System for Indian boutiques. This is a single admin website — only the shop owner uses it after logging in.
+Tech Stack:
+
+Frontend: HTML, CSS, Vanilla JavaScript
+Backend: Java Spring Boot
+Database: MySQL
+Authentication: JWT with BCrypt password hashing
+File Upload: Spring Multipart for design and fabric images
+Messaging: Twilio API for WhatsApp messages
+
+Features:
+
+Owner login with JWT authentication, all pages protected behind login
+Blouse design catalogue with image upload (Instagram-style grid) — owner adds, edits, deletes designs and shows them to customers on screen
+Customer management — if returning customer enters WhatsApp number, auto-load their saved measurements and show "Returning Customer ✅" badge
+Blouse measurements form with Indian-specific fields: Apex Point, Front/Back Neck Depth, Pattern Style (Katori Cut, Prince Cut, Boat Neck etc.)
+Order creation linking customer + design + measurements
+Auto-calculate Balance Due = Total Bill minus Advance Paid on the server side
+Order status tracking: Pending → In Progress → Ready → Delivered
+Auto WhatsApp message to customer when order is placed and when order is ready using Twilio API
+Dashboard showing total orders, pending orders, revenue, and monthly earnings chart using Chart.js
+
+Spring Boot Project Structure:
+model/        → Owner, Customer, Order, Design, BlouseMeasurement, FabricImage
+repository/   → JPA repositories for each model
+service/      → AuthService, OrderService, CustomerService, DesignService
+controller/   → AuthController, OrderController, CustomerController, DesignController
+security/     → JwtUtil, JwtAuthFilter, SecurityConfig
+config/       → CorsConfig, FileStorageConfig
+dto/          → LoginRequest, OrderRequest, CustomerRequest
+MySQL Database Tables:
+owner, customers, blouse_measurements, designs, orders, fabric_images
+application.properties settings:
+spring.datasource.url=jdbc:mysql://localhost:3306/tailor_db
+spring.datasource.username=root
+spring.datasource.password=yourpassword
+spring.jpa.hibernate.ddl-auto=update
+spring.jpa.database-platform=org.hibernate.dialect.MySQLDialect
+app.jwt.secret=tailor-secret-key
+app.jwt.expiry=28800000
+Design: Deep maroon #6D1A2A, cream #FDF6EE, gold #C9922A accent. Playfair Display font for headings. Fully mobile responsive.
