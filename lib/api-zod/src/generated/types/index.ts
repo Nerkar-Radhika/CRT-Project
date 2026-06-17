@@ -32,3 +32,4 @@ export * from './orderStatus';
 export * from './orderStatusUpdate';
 export * from './orderStatusUpdateStatus';
 export * from './owner';
+export * from './registerInput';

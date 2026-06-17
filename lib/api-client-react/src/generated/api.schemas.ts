@@ -14,6 +14,12 @@ export interface LoginInput {
   password: string;
 }
 
+export interface RegisterInput {
+  username: string;
+  password: string;
+  shopName: string;
+}
+
 export interface Owner {
   id: number;
   username: string;

@@ -56,6 +56,27 @@ paths:
         "401":
           description: Invalid credentials
 
+  /auth/register:
+    post:
+      operationId: register
+      tags: [auth]
+      summary: Create a new owner account
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RegisterInput"
+      responses:
+        "201":
+          description: Account created successfully
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+        "409":
+          description: Username already taken
+
   /auth/me:
     get:
       operationId: getMe
@@ -583,6 +604,17 @@ components:
         username:
           type: string
         password:
+          type: string
+
+    RegisterInput:
+      type: object
+      required: [username, password, shopName]
+      properties:
+        username:
+          type: string
+        password:
+          type: string
+        shopName:
           type: string
 
     AuthResponse:

@@ -35,6 +35,16 @@ export const LoginResponse = zod.object({
 
 
 /**
+ * @summary Create a new owner account
+ */
+export const RegisterBody = zod.object({
+  "username": zod.string(),
+  "password": zod.string(),
+  "shopName": zod.string()
+})
+
+
+/**
  * @summary Get current authenticated owner
  */
 export const GetMeResponse = zod.object({

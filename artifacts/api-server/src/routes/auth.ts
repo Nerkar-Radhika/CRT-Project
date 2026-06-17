@@ -3,9 +3,33 @@ import bcrypt from "bcryptjs";
 import { db, ownersTable } from "@workspace/db";
 import { eq } from "drizzle-orm";
 import { signToken, requireAuth } from "../middlewares/auth";
-import { LoginBody } from "@workspace/api-zod";
+import { LoginBody, RegisterBody } from "@workspace/api-zod";
 
 const router: IRouter = Router();
+
+router.post("/auth/register", async (req, res): Promise<void> => {
+  const parsed = RegisterBody.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: parsed.error.message });
+    return;
+  }
+  const { username, password, shopName } = parsed.data;
+
+  const [existing] = await db.select().from(ownersTable).where(eq(ownersTable.username, username));
+  if (existing) {
+    res.status(409).json({ error: "Username already taken" });
+    return;
+  }
+
+  const passwordHash = await bcrypt.hash(password, 10);
+  const [owner] = await db.insert(ownersTable).values({ username, passwordHash, shopName }).returning();
+
+  const token = signToken({ ownerId: owner.id, username: owner.username });
+  res.status(201).json({
+    token,
+    owner: { id: owner.id, username: owner.username, shopName: owner.shopName },
+  });
+});
 
 router.post("/auth/login", async (req, res): Promise<void> => {
   const parsed = LoginBody.safeParse(req.body);
