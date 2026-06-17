@@ -2,6 +2,7 @@ import React, { createContext, useContext, useState, useEffect } from "react";
 import { Owner } from "@workspace/api-client-react";
 import { setAuthTokenGetter } from "@workspace/api-client-react";
 import { useLocation } from "wouter";
+import { queryClient } from "@/App";
 
 interface AuthContextType {
   token: string | null;
@@ -27,12 +28,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const login = (newToken: string, newOwner: Owner) => {
+    queryClient.clear();
     localStorage.setItem("tailor_token", newToken);
     setToken(newToken);
     setOwner(newOwner);
   };
 
   const logout = () => {
+    queryClient.clear();
     localStorage.removeItem("tailor_token");
     setToken(null);
     setOwner(null);

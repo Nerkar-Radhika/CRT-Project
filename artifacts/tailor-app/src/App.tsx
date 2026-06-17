@@ -19,7 +19,7 @@ import NewOrder from "@/pages/orders/new";
 import OrderDetail from "@/pages/orders/detail";
 import Settings from "@/pages/settings";
 
-const queryClient = new QueryClient({
+export const queryClient = new QueryClient({
   defaultOptions: {
     queries: { retry: 1, staleTime: 30_000 },
   },
